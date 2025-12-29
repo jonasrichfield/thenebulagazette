@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nebula Gazette | Temporal Intelligence Directorate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-base: #e6dfcf;
+            --ink-black: #1a1a1a;
+            --holo-blue: #00f2ff;
+            --holo-gold: #ffcc00;
+            --glow-blue: rgba(0, 242, 255, 0.6);
+        }
+
+        body {
+            background-color: #0d0d0d;
+            font-family: 'Crimson Pro', serif;
+            color: var(--ink-black);
+            overflow-x: hidden;
+        }
+
+        .paper-canvas {
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(139, 69, 19, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(139, 69, 19, 0.08) 0%, transparent 25%),
+                url('https://www.transparenttextures.com/patterns/paper-fibers.png'),
+                var(--paper-base);
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative;
+            min-height: 100vh;
+            border-left: 1px solid #444;
+            border-right: 1px solid #444;
+        }
+
+        .paper-canvas::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent 49.5%, rgba(0,0,0,0.05) 50%, transparent 50.5%);
+            pointer-events: none;
+        }
+
+        .coffee-stain {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(101, 67, 33, 0.15) 0%, rgba(101, 67, 33, 0.05) 50%, transparent 70%);
+            border-radius: 50%;
+            top: 400px;
+            right: -50px;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(5px);
+        }
+
+        .masthead {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 0px rgba(0, 242, 255, 0.2);
+        }
+
+        .holo-tagline {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            color: var(--holo-blue);
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px var(--glow-blue);
+        }
+
+        .holo-border {
+            border: 1px solid var(--holo-blue);
+            box-shadow: 0 0 10px var(--glow-blue), inset 0 0 5px var(--glow-blue);
+        }
+
+        .scanning-line {
+            height: 2px;
+            background: var(--holo-blue);
+            width: 100%;
+            position: absolute;
+            z-index: 50;
+            opacity: 0.3;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .eq-bar {
+            width: 3px;
+            background: var(--holo-blue);
+            margin: 0 1px;
+            animation: eq 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes eq {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        .lore-trigger {
+            cursor: help;
+            border-bottom: 1px dotted var(--holo-blue);
+            position: relative;
+        }
+
+        .lore-tooltip {
+            display: none;
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--holo-blue);
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            width: 200px;
+            z-index: 100;
+            border: 1px solid var(--holo-blue);
+            pointer-events: none;
+        }
+
+        .lore-trigger:hover .lore-tooltip {
+            display: block;
+        }
+
+        .ad-banner {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            color: var(--holo-gold);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .shimmer {
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: linear-gradient(45deg, transparent 45%, rgba(255,204,0,0.3) 50%, transparent 55%);
+            animation: shimmer-anim 5s linear infinite;
+        }
+
+        @keyframes shimmer-anim {
+            0% { transform: translate(-30%, -30%); }
+            100% { transform: translate(30%, 30%); }
+        }
+
+        .play-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .play-btn:hover {
+            filter: drop-shadow(0 0 15px var(--holo-blue));
+            transform: scale(1.1);
+        }
+
+        .news-columns {
+            column-count: 1;
+            column-gap: 2rem;
+            column-rule: 1px solid rgba(0,0,0,0.1);
+        }
+        @media (min-width: 768px) {
+            .news-columns { column-count: 2; }
+        }
+        @media (min-width: 1024px) {
+            .news-columns { column-count: 3; }
+        }
+
+        .glitch-text:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .hidden { display: none; }
+
+        .nav-active {
+            border-bottom: 2px solid var(--holo-blue);
+            color: var(--holo-blue);
+        }
+
+        .article-photo {
+            filter: grayscale(20%) sepia(20%) brightness(1.1);
+            transition: filter 0.5s ease;
+        }
+
+        /* AI Chat UI */
+        .glip-glop-chat {
+            background: rgba(0, 10, 20, 0.9);
+            border: 2px solid var(--holo-blue);
+            color: var(--holo-blue);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .chat-bubbles {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--holo-blue) transparent;
+        }
+
+        .user-bubble {
+            background: rgba(0, 242, 255, 0.1);
+            border-left: 2px solid var(--holo-blue);
+            margin-bottom: 8px;
+            padding: 8px;
+        }
+
+        .glip-glop-bubble {
+            background: rgba(255, 204, 0, 0.05);
+            border-left: 2px solid var(--holo-gold);
+            margin-bottom: 8px;
+            padding: 8px;
+        }
+
+        .ai-pulse {
+            animation: ai-pulse-anim 2s infinite;
+        }
+
+        @keyframes ai-pulse-anim {
+            0% { box-shadow: 0 0 5px var(--glow-blue); }
+            50% { box-shadow: 0 0 20px var(--glow-blue); }
+            100% { box-shadow: 0 0 5px var(--glow-blue); }
+        }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+    </style>
+</head>
+<body class="p-0 m-0 flex justify-center">
+
+    <div class="paper-canvas max-w-6xl w-full p-4 md:p-10 relative overflow-hidden">
+        <div class="scanning-line"></div>
+        <div class="coffee-stain"></div>
+
+        <!-- TID System UI Layer (Top) -->
+        <div class="flex justify-between items-center mb-6 holo-tagline px-2">
+            <div>SIGNAL: STABLE [TID-SECURE]</div>
+            <div id="system-clock">3026.12.28 // 17:42:01</div>
+        </div>
+
+        <!-- Header -->
+        <header class="text-center border-b-4 border-black pb-6 mb-8 relative">
+            <h1 class="masthead text-5xl md:text-8xl font-black italic mb-2">🪐 The Nebula Gazette</h1>
+            <p class="text-xl md:text-2xl font-serif italic text-gray-700">Entertainment & Probability Desk — News Across Galaxies</p>
+            
+            <div class="absolute top-0 right-0 hidden lg:block">
+                <div class="holo-border p-2 bg-black/5 text-[8px] font-mono leading-tight text-left">
+                    <span class="text-blue-500">ENCRYPTION:</span> LEVEL-9-OMEGA<br>
+                    <span class="text-blue-500">SUBJECT:</span> GLOBAL_INTERFACE<br>
+                    <span class="text-blue-500">DIVERGENCE:</span> 0.00042%
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="border-b border-black mb-8">
+            <ul class="flex flex-wrap justify-center gap-4 md:gap-16 py-2 font-mono text-sm uppercase font-bold tracking-widest">
+                <li id="nav-news" onclick="showPage('news')" class="cursor-pointer hover:text-cyan-500 transition-colors nav-active">News</li>
+                <li id="nav-horoscope" onclick="showPage('horoscope')" class="cursor-pointer hover:text-cyan-500 transition-colors">Horoscope</li>
+                <li id="nav-contact" onclick="showPage('contact')" class="cursor-pointer hover:text-cyan-500 transition-colors">Contact HQ</li>
+            </ul>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Main Content Area -->
+            <main class="lg:col-span-3">
+                
+                <!-- PAGE: NEWS -->
+                <div id="page-news">
+                    <article>
+                        <header class="mb-6">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-black text-white px-2 py-0.5 text-[10px] uppercase font-mono tracking-tighter">Breaking Reality</span>
+                                <span class="text-xs font-serif italic text-gray-500">Posted in Cycle 452.9 // Sector 7</span>
+                            </div>
+                            <h2 class="text-4xl md:text-6xl font-black leading-none mb-4 glitch-text">
+                                Steven Richfield Breaks Reality: Champion ADC Weds Jonas Richfield in Star-Lit Ceremony
+                            </h2>
+                            <div class="border-y border-black/20 py-2 text-sm italic font-serif text-gray-600">
+                                By Valerius Vance, Chronos-Correspondent
+                            </div>
+                        </header>
+
+                        <div class="mb-8 holo-border p-1 bg-white/20 shadow-lg relative overflow-hidden">
+                            <img src="https://i.ibb.co/xQc5rKc/73276993-56e6-4bb2-94e5-37b3cbdce17f.png" alt="Wedding" class="w-full h-auto article-photo">
+                            <div class="absolute bottom-2 right-2 text-[9px] font-mono text-white/70 italic px-2 bg-black/50">
+                                PHOTO RECORD: XJ-90 // CRYSTALLINE NEBULA TERRACES
+                            </div>
+                        </div>
+
+                        <div class="news-columns text-lg leading-relaxed text-justify font-serif">
+                            <p class="mb-4 first-letter:text-7xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1">
+                                The fabric of space-time itself seemed to ripple with joy last night as <span class="lore-trigger font-bold">Steven Richfield
+                                    <span class="lore-tooltip">File 9A-Δ // TID Observation: Active Subject. Potential Reality anchor.</span>
+                                </span>, the legendary 12-time Intergalactic ADC Champion, finally tied the knot with his long-time partner and strategist, Jonas Richfield. The ceremony, held on the floating terraces of the Crystalline Nebula, was attended by diplomats from seven star systems and several entities whose existence remains classified by the TID.
+                            </p>
+                            <p class="mb-4">
+                                Witnesses describe the "star-lit" event as literally radiant. As the couple exchanged vows, a rare Reality Divergence occurred, causing the champagne to momentarily age into a fine 300-year-old vintage before reverting to its original state. Steven, wearing a suit woven from pulsar silk, reportedly smiled as the probability sensors in the room spiked.
+                            </p>
+                            <p class="mb-4 bg-black/5 p-4 border-l-4 border-black italic">
+                                "When you spend your life dodging celestial projectiles and predicting enemy movement, you learn that the only thing you can't predict is the heart," Steven remarked during his toast.
+                            </p>
+                            <p class="mb-4">
+                                Jonas Richfield, the man credited with being the "Processor" behind Steven's unmatched reflex speed, looked regal in a deep obsidian cloak. The union marks a significant milestone in the TID Entertainment desk archives, as the Richfield lineage has been flagged as a "Constant" across multiple alternate timelines.
+                            </p>
+                            <p>
+                                The reception featured music from the Core Worlds and delicacies that defied the laws of gravity. However, TID agents were spotted in the periphery, likely monitoring for any temporal disturbances. For now, the galaxy celebrates a rare moment of stability in an otherwise chaotic probability field.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- PAGE: HOROSCOPE -->
+                <div id="page-horoscope" class="hidden">
+                    <h2 class="text-5xl font-black italic mb-6 border-b-2 border-black pb-2">Celestial Probabilities</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-serif">
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♒ The Quasar (Jan – Feb) ⭐</h3>
+                            <div class="text-sm space-y-2">
+                                <p>Your energy output is unusually high.</p>
+                                <p>You may feel observed even in familiar spaces.</p>
+                                <p>Avoid traveling near event horizons this week—but do pause near fixed moments from the past.</p>
+                                <p class="font-bold">Fortune favors those who change the wavelength at which they look.</p>
+                                <p class="italic text-cyan-700">Financial gains possible via luck-based scratchers. Clarity may require a different kind of light.</p>
+                            </div>
+                        </div>
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♓ The Binary Star (Mar – Apr)</h3>
+                            <div class="text-sm space-y-2">
+                                <p>A partnership from an alternate timeline attempts to reach you.</p>
+                                <p>Unfortunately, it arrives during maintenance hours.</p>
+                                <p>Messages may come through garbled, delayed, or entirely misinterpreted.</p>
+                                <p class="font-bold text-red-600">If you feel unheard, that’s because you are. Try again next cycle.</p>
+                            </div>
+                        </div>
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♈ The Pulsar (May – June)</h3>
+                            <div class="text-sm space-y-2">
+                                <p>Consistency is your strength, but sadly, consistency won’t help.</p>
+                                <p>You will do the right thing repeatedly and still get the wrong outcome.</p>
+                                <p>Rhythmic patterns emerge only to stop abruptly.</p>
+                                <p class="font-bold border-l-2 border-black pl-2">Big wins are happening nearby—just not to you.</p>
+                            </div>
+                        </div>
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♌ The Void (July – Aug)</h3>
+                            <div class="text-sm space-y-2">
+                                <p>Quiet contemplation is key because nothing else is responding.</p>
+                                <p>Silence surrounds you, answers evade you, and notifications remain empty.</p>
+                                <p>Do not mistake absence for mystery—nothing is happening here.</p>
+                                <p class="uppercase tracking-widest font-bold">Remain still. You are not required at this time.</p>
+                            </div>
+                        </div>
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♍ The Asteroid Belt (Sep – Oct)</h3>
+                            <div class="text-sm space-y-2">
+                                <p>You are currently experiencing what experts classify as “not your era.”</p>
+                                <p>Plans stall, timing fails, and the universe pretends it didn’t see your email.</p>
+                                <p>Avoid decisions of any size. Luck-based activities are strongly discouraged.</p>
+                                <p class="italic">On the bright side, expectations are already low.</p>
+                            </div>
+                        </div>
+                        <div class="holo-border p-4 bg-white/40">
+                            <h3 class="text-xl font-bold uppercase mb-2">♐ The Collapsing Orbit (Oct – Dec)</h3>
+                            <div class="text-sm space-y-2">
+                                <p>Momentum is not on your side, nor is alignment, probability, or basic physics.</p>
+                                <p>You may feel like you’re trying your best while the cosmos quietly says “no.”</p>
+                                <p>Do not gamble. Do not manifest. Do not “trust the process.”</p>
+                                <p class="text-red-700 font-bold border-t border-black/10 pt-2">Rest assured: someone else is winning right now, and it is categorically not you.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: CONTACT -->
+                <div id="page-contact" class="hidden">
+                    <h2 class="text-5xl font-black italic mb-6 border-b-2 border-black pb-2 text-center">Contact HQ</h2>
+                    
+                    <div class="flex justify-center">
+                        <!-- Glip-Glop Chat Interface (Now Centralized) -->
+                        <div class="glip-glop-chat p-6 flex flex-col w-full max-w-2xl h-[500px] shadow-2xl">
+                            <div class="mb-4 border-b border-cyan-900 pb-2 flex justify-between items-end">
+                                <div>
+                                    <h4 class="text-sm font-bold tracking-tighter uppercase text-yellow-500">Representative: Glip-Glop "The Gut" Gluttonius</h4>
+                                    <p class="text-[10px] italic text-cyan-500 uppercase">Underpaid Directorate Intern</p>
+                                </div>
+                                <div class="text-[10px] text-red-500 font-mono animate-pulse">STATUS: HUNGRY</div>
+                            </div>
+                            
+                            <div id="chat-window" class="chat-bubbles flex-grow overflow-y-auto mb-4 text-xs">
+                                <div class="glip-glop-bubble">
+                                    [GLIP-GLOP]: Hello human. I am technically here to process your temporal complaints, but my third stomach is currently trying to eat my second stomach. Do you know how long it takes a trans-dimensional vessel to reach Earth? I've heard there is a place called "Fogo de Chão" where they never stop bringing you meat until you flip a card. IT SOUNDS LIKE PARADISE. 
+                                    <br><br>
+                                    Please type your message below. Try not to use words that sound like "Steak" or "Ribs" unless you have a voucher.
+                                </div>
+                            </div>
+
+                            <div id="chat-loading" class="hidden text-[10px] italic mb-2">
+                                GLIP-GLOP IS THINKING ABOUT PICANHA<span class="loading-dots"></span>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <input type="text" id="chat-input" placeholder="Ask Glip-Glop about his hunger or the Directorate..." class="flex-grow bg-black/50 border border-cyan-900 p-3 text-xs focus:outline-none focus:border-yellow-500 transition-colors" onkeydown="if(event.key==='Enter') chatWithGlipGlop()">
+                                <button onclick="chatWithGlipGlop()" class="bg-cyan-900 text-white px-6 py-2 text-xs font-bold hover:bg-yellow-600 hover:text-black transition-all">TALK</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Audio Section -->
+                <section class="mt-12 pt-10 border-t-2 border-black">
+                    <h3 class="holo-tagline text-lg mb-6 flex items-center gap-4">
+                        <span class="bg-cyan-500 w-12 h-[2px]"></span>
+                        Now Playing Across Galaxies
+                        <span class="bg-cyan-500 flex-grow h-[2px]"></span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="music-card holo-border bg-white/40 p-4 rounded-sm relative group" onclick="window.open('https://youtu.be/hFqkBS9Q2W0', '_blank')">
+                            <div class="flex items-center gap-4 mb-2">
+                                <div class="w-12 h-12 bg-black relative flex items-center justify-center overflow-hidden">
+                                    <div class="absolute inset-0 opacity-40 bg-gradient-to-tr from-cyan-900 to-blue-900"></div>
+                                    <div class="absolute bottom-1 flex items-end h-6 w-full px-2">
+                                        <div class="eq-bar"></div><div class="eq-bar" style="animation-delay:0.2s"></div><div class="eq-bar" style="animation-delay:0.4s"></div>
+                                    </div>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="text-[11px] font-black uppercase truncate">Quiet in the Vacuum</div>
+                                    <div class="text-[9px] font-mono text-cyan-600">Billie Eilish</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="music-card holo-border bg-white/40 p-4 rounded-sm relative group" onclick="window.open('https://youtu.be/hFqkBS9Q2W0', '_blank')">
+                            <div class="flex items-center gap-4 mb-2">
+                                <div class="w-12 h-12 bg-black relative flex items-center justify-center overflow-hidden">
+                                    <div class="absolute inset-0 opacity-40 bg-gradient-to-tr from-orange-900 to-red-900"></div>
+                                    <div class="absolute bottom-1 flex items-end h-4 w-full px-2">
+                                        <div class="eq-bar bg-orange-500"></div><div class="eq-bar bg-orange-500" style="animation-delay:0.1s"></div><div class="eq-bar bg-orange-500" style="animation-delay:0.3s"></div>
+                                    </div>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="text-[11px] font-black uppercase truncate">Samba in Zero-G</div>
+                                    <div class="text-[9px] font-mono text-orange-600">Anitta</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="music-card holo-border bg-white/40 p-4 rounded-sm relative group" onclick="window.open('https://youtu.be/hFqkBS9Q2W0', '_blank')">
+                            <div class="flex items-center gap-4 mb-2">
+                                <div class="w-12 h-12 bg-black relative flex items-center justify-center overflow-hidden">
+                                    <div class="absolute inset-0 opacity-40 bg-gradient-to-tr from-lime-900 to-green-900"></div>
+                                    <div class="absolute bottom-1 flex items-end h-8 w-full px-2">
+                                        <div class="eq-bar bg-lime-500"></div><div class="eq-bar bg-lime-500" style="animation-delay:0.4s"></div><div class="eq-bar bg-lime-500" style="animation-delay:0.2s"></div>
+                                    </div>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="text-[11px] font-black uppercase truncate">BRAT/ORBIT</div>
+                                    <div class="text-[9px] font-mono text-lime-600">Charli XCX</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="lg:col-span-1 space-y-8">
+                <div class="ad-banner p-4 text-center border-2 border-gold-500 group">
+                    <div class="shimmer"></div>
+                    <div class="relative z-10">
+                        <h5 class="text-[10px] font-mono text-gray-400 mb-1 uppercase tracking-widest">Sponsored By</h5>
+                        <h2 class="text-xl font-black mb-2 italic text-white tracking-tighter uppercase border-b border-gold-500/20 pb-1">Intergalactic Millions™</h2>
+                        <div class="mb-4 holo-border bg-black/40 overflow-hidden shadow-inner">
+                            <img src="https://i.ibb.co/TxDxHjBG/Chat-GPT-Image-Dec-29-2025-09-46-34-AM.png" alt="Scratch Destiny" class="w-full h-auto">
+                        </div>
+                        <p class="text-xs italic mb-4 text-yellow-500 font-bold leading-tight">“Defy probability. Scratch your destiny.”</p>
+                        <button onclick="window.open('https://youtu.be/hFqkBS9Q2W0', '_blank')" class="w-full py-3 px-2 bg-yellow-500 text-black font-black uppercase text-[9px] leading-tight tracking-tighter hover:bg-white hover:text-yellow-600 transition-all shadow-[0_0_15px_rgba(255,204,0,0.4)]">
+                            Try your luck, check your horoscope - sponsored by Intergalactic Millions™
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-2 border-black p-4 bg-white/30">
+                    <h4 class="font-mono text-xs font-bold mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                        PROBABILITY RADAR
+                    </h4>
+                    <div class="space-y-4 text-[10px] font-mono">
+                        <div class="border-b border-black/10 pb-2">
+                            <div class="flex justify-between mb-1 uppercase"><span>Solar Flares</span><span class="text-red-500">89%</span></div>
+                            <div class="w-full bg-gray-200 h-1"><div class="bg-red-500 h-1" style="width: 89%"></div></div>
+                        </div>
+                        <div class="border-b border-black/10 pb-2">
+                            <div class="flex justify-between mb-1 uppercase"><span>Picanha Proximity</span><span class="text-yellow-600">DISTANT</span></div>
+                            <div class="w-full bg-gray-200 h-1"><div class="bg-yellow-600 h-1" style="width: 4%"></div></div>
+                        </div>
+                        <div class="border-b border-black/10 pb-2">
+                            <div class="flex justify-between mb-1 uppercase"><span>Glip-Glop Hunger</span><span class="text-red-700">CRITICAL</span></div>
+                            <div class="w-full bg-gray-200 h-1"><div class="bg-red-700 h-1" style="width: 99%"></div></div>
+                        </div>
+                        <div class="border-b border-black/10 pb-2">
+                            <div class="flex justify-between mb-1 uppercase"><span>Reality Cohesion</span><span class="text-cyan-500">UNSTABLE</span></div>
+                            <div class="w-full bg-gray-200 h-1"><div class="bg-cyan-500 h-1" style="width: 24%"></div></div>
+                        </div>
+                        <div class="border-b border-black/10 pb-2">
+                            <div class="flex justify-between mb-1 uppercase"><span>Directorate Patience</span><span class="text-gray-500">EXPIRED</span></div>
+                            <div class="w-full bg-gray-200 h-1"><div class="bg-gray-500 h-1" style="width: 0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="mt-20 pt-10 border-t-4 border-black text-center relative">
+            <div class="flex justify-center mb-6">
+                <svg width="40" height="40" viewBox="0 0 100 100" class="text-black opacity-80">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M50 10 L50 90 M10 50 L90 50" stroke="currentColor" stroke-width="1"/>
+                    <circle cx="50" cy="50" r="15" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="space-y-2 font-mono text-[10px] tracking-widest uppercase">
+                <p>© 3026 Temporal Intelligence Directorate — All Probabilities Reserved.</p>
+                <p class="text-gray-500 italic lowercase tracking-normal">Processed via Sector-7 Relay // Hash: 0xFD829A11C74E2... // Data-stream: Encrypted</p>
+                <p class="text-red-900/50">Warning: Unauthorized access to TID Gazette infrastructure is a Class-A temporal felony.</p>
+            </div>
+            <div class="absolute bottom-4 left-4 text-[8px] font-mono text-cyan-600 opacity-40">
+                SYS_VER: 12.0.0-GAZETTE-RADAR-GLIP
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // GEMINI API INTEGRATION
+        const apiKey = "";
+        const model = "gemini-2.5-flash-preview-09-2025";
+
+        async function callGemini(prompt, systemPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "I am too hungry to speak.";
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            return "ERROR: MY STOMACH IS GROWLING SO LOUD I CAN'T HEAR YOU.";
+        }
+
+        async function chatWithGlipGlop() {
+            const input = document.getElementById('chat-input');
+            const windowEl = document.getElementById('chat-window');
+            const loading = document.getElementById('chat-loading');
+            const userMsg = input.value;
+
+            if (!userMsg) return;
+
+            const uDiv = document.createElement('div');
+            uDiv.className = 'user-bubble';
+            uDiv.textContent = `[YOU]: ${userMsg}`;
+            windowEl.appendChild(uDiv);
+            input.value = "";
+            windowEl.scrollTop = windowEl.scrollHeight;
+
+            loading.classList.remove('hidden');
+
+            const systemPrompt = `You are Glip-Glop "The Gut" Gluttonius, an Underpaid Directorate Intern for the TID. You are incredibly hungry. Your life's goal is to travel to Earth specifically to dine at Fogo de Chão. Every response you give must: 1. Be funny. 2. Reference your extreme hunger (your stomachs are growling). 3. Mention your plan to visit Earth. 4. Specifically mention your obsession with Fogo de Chão (the picanha, the gauchos with skewers, the cheese bread). Even if the user asks a serious question, pivot to the steakhouse. You are polite but distracted by hunger. Keep responses fairly short.`;
+            
+            const reply = await callGemini(userMsg, systemPrompt);
+            
+            loading.classList.add('hidden');
+            const gDiv = document.createElement('div');
+            gDiv.className = 'glip-glop-bubble';
+            gDiv.textContent = `[GLIP-GLOP]: ${reply}`;
+            windowEl.appendChild(gDiv);
+            windowEl.scrollTop = windowEl.scrollHeight;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const year = 3026;
+            const time = now.toLocaleTimeString('en-US', { hour12: false });
+            const clockEl = document.getElementById('system-clock');
+            if(clockEl) clockEl.textContent = `${year}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} // ${time}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function showPage(pageId) {
+            document.getElementById('page-news').classList.add('hidden');
+            document.getElementById('page-horoscope').classList.add('hidden');
+            document.getElementById('page-contact').classList.add('hidden');
+
+            document.getElementById('nav-news').classList.remove('nav-active');
+            document.getElementById('nav-horoscope').classList.remove('nav-active');
+            document.getElementById('nav-contact').classList.remove('nav-active');
+
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.getElementById('nav-' + pageId).classList.add('nav-active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        setInterval(() => {
+            const line = document.querySelector('.scanning-line');
+            if(line) line.style.opacity = Math.random() * 0.4 + 0.1;
+        }, 120);
+    </script>
+</body>
+</html>
